@@ -727,7 +727,7 @@ class ChatService(
         if (last != null && now - last < streamPersistIntervalMillis) return
         streamPersistThrottle[conversationId] = now
 
-        val job = inFlightStreamPersists.compute(conversationId) { _, previous ->
+        val job = checkNotNull(inFlightStreamPersists.compute(conversationId) { _, previous ->
             appScope.launch(Dispatchers.Default, start = CoroutineStart.LAZY) {
                 // Chain writes so an older snapshot can never commit after a newer one.
                 previous?.join()
@@ -737,7 +737,7 @@ class ChatService(
                     Logging.log(TAG, "maybePersistStreamingNode failed: $it")
                 }
             }
-        }
+        })
         job.start()
     }
 
